@@ -29,27 +29,6 @@ The foundation of this lab is Microsoft's Azure cloud platform. The first step i
 
 <img width="809" height="451" alt="image" src="https://github.com/user-attachments/assets/0a9b5587-0103-41f4-ac04-f21edfb8d9dd" />
 
-
-* * *
-
-**Streamlining Step 2**
-
-I'm now focused on adapting the structure of Step 2 to mirror the concise clarity of Step 1. The goal is to consolidate the multi-part approach into a single, cohesive block of information. The existing Step 1 structure, with its clear heading, will be my model.
-
-**Creating a New Framework**
-
-The previous work on Step 2 has been overhauled. I've successfully distilled the complex, multi-part instructions into a single, cohesive unit. I've adopted Step 1's format: a clear heading, an introductory sentence, a brief explanation of core concepts (Resource Group and VNet in this case), and a high-level action summary. I am now refining the specific wording to ensure absolute clarity and conciseness, readying the stage for the next section.
-
-**Simplifying Step 2's Structure**
-
-I'm now in the process of condensing Step 2, focusing on making it mimic the streamlined structure of Step 1. My intention is to create a succinct, single-block explanation of the required infrastructure. I have identified the key components, the Resource Group and the Virtual Network, and I am working to define them in a unified manner. My priority is crafting a clear "What is..." section explaining these core concepts and how they interact. The final piece will be a concise "Action" section summarizing the creation process, mirroring the simplicity found in Step 1.
-
-**Structuring the New Step**
-
-I'm now in the process of applying the Step 1 format to Step 2, focusing on creating a concise explanation of the required cloud infrastructure. I've drafted the heading, introduction, and "What is..." section explaining the Resource Group and VNet. My primary goal is to produce a unified block of information, like Step 1, rather than a fragmented multi-section explanation. I will now tackle the simplified "Action" and "Important Note" components, seeking to mirror the clarity and directness of Step 1.
-
-Of course. Here is Step 2 rewritten in the same concise, single-block format as Step 1.
-
 * * *
 
 ### **Step 2: Build the Lab Infrastructure 🏗️**
@@ -147,7 +126,8 @@ With our vulnerable VM deployed and generating logs, we'll now create a central 
 - **Configure Data Collection:** During the connection process, you will be prompted to select which data you want to collect. Choose to collect "Windows security events," as this is where our failed logon attempts are logged. This configuration tells the AMA to forward only the security logs to the LAW.
     
 
-![f4b18d4f925ba6fc9ad9bfb6ccddfdff.png](:/f789ec2e683c401ab230b4f70676b768)
+<img width="765" height="675" alt="image" src="https://github.com/user-attachments/assets/102e4756-61de-4bf8-aaed-c7423947a6aa" />
+
 
 > ⚠️ **Important Note on Data:** After you have successfully connected the VM to the LAW, it may take a few minutes for the initial log data to begin flowing. You can confirm the connection is working by checking the "Tables" section within the LAW's menu and looking for the "SecurityEvent" table.
 
@@ -157,15 +137,17 @@ With our vulnerable VM deployed and generating logs, we'll now create a central 
 
 Now that our logs are being ingested into the Log Analytics Workspace, we can begin to analyze them for malicious activity. We'll use **Kusto Query Language (KQL)** to find specific events that indicate unauthorized access attempts to our vulnerable VM.
 
-![cd4dd60f6b14bd375f8aefbb31b94584.png](:/8d103e55f10e44728f901014aca739b4)
+<img width="1429" height="671" alt="image" src="https://github.com/user-attachments/assets/ff9781bb-0b9d-4cd8-be7e-5dbedfac44b1" />
 
 **What is KQL?** 🔍 **Kusto Query Language (KQL)** is a powerful query language used to explore, analyze, and visualize data in Azure's log services. It's similar to SQL but is optimized for the structure of log data. With KQL, we can easily filter logs, count events, and perform complex searches to find exactly what we're looking for. The basic syntax is simple: start with the table name (e.g., `SecurityEvent`) and then add filters using the `where` operator.
 
-![7d7e6668108fb177b9d20ae59d75eb79.png](:/d9dbb158da2f48e6b60e6ae995e9483f)
+<img width="1068" height="644" alt="image" src="https://github.com/user-attachments/assets/db27339f-8f9c-43cf-92f0-b55c0ae56cab" />
+
 
 ## **Why is Event ID 4625 Important?** 🚨 In Windows, every security event is assigned a unique Event ID. **Event ID 4625** specifically indicates a "failed logon attempt." This is the key we'll use to identify all the unauthorized login attempts on our honeypot VM. By querying for this specific ID, we can quickly filter out all other security events and focus on the brute-force attacks happening on our exposed RDP port.
 
-![60509c28a179e68306139c4f90442058.png](:/0fc181167e81476090303ec9b2fcc8f0)
+<img width="1103" height="694" alt="image" src="https://github.com/user-attachments/assets/d77867eb-3431-4c34-9d19-cba3b98142a7" />
+
 
 **Query the Logs**
 
@@ -188,11 +170,14 @@ Querying logs is effective, but to truly visualize and understand the global sca
 
 **What is a Watchlist?** 📝 A **Watchlist** is a collection of data that we can use to enrich log data in Microsoft Sentinel. It’s essentially a lookup table that allows us to join external, static data with our live log streams. In this step, we will use a GeoIP dataset as our Watchlist, which contains mappings of IP address ranges to specific countries, cities, latitudes, and longitudes. This allows us to take a raw log that shows an attacker's IP and instantly add its geographic location.
 
-![3033cfb79730105722a955d14a6024e7.png](:/1d591b3f869447d9ab156e288d3a9851)
+<img width="1024" height="632" alt="image" src="https://github.com/user-attachments/assets/31e0f704-2eb4-4c94-a86a-01995317ccb8" />
 
-**Why Use a Watchlist for Geo-enrichment?** 🗺️ Our `SecurityEvent` logs contain the source IP addresses of the attackers, but they don't natively include geographic information. By joining our log data with a GeoIP Watchlist, we can transform simple IP addresses into valuable context. This enrichment is crucial for creating a visual attack map and gaining a global perspective on the threat landscape.![5366c44c3239130a319defe32dbe32db.png](:/7280f90c619243b2a3744283f246c4ce)
 
-**Action: Create and Upload the Watchlist**
+**Why Use a Watchlist for Geo-enrichment?** 🗺️ Our `SecurityEvent` logs contain the source IP addresses of the attackers, but they don't natively include geographic information. By joining our log data with a GeoIP Watchlist, we can transform simple IP addresses into valuable context. This enrichment is crucial for creating a visual attack map and gaining a global perspective on the threat landscape.
+<img width="1031" height="699" alt="image" src="https://github.com/user-attachments/assets/aaf806af-9f76-4065-95ca-bf11dbdecea7" />
+
+
+**Create and Upload the Watchlist**
 
 - **Find a GeoIP Database:** First, you need a GeoIP database in a CSV format. Free, non-commercial versions are available from providers like MaxMind. You should select a file that contains columns for `network`, `latitude`, `longitude`, `cityname`, and `countryname`.
     
@@ -200,10 +185,9 @@ Querying logs is effective, but to truly visualize and understand the global sca
     
 - **Create New Watchlist:** Click "**Create new watchlist**" and provide a name (e.g., `geoip`). Follow the wizard, selecting "**Local file**" as the source type and uploading your CSV file.
     
+<img width="1363" height="648" alt="image" src="https://github.com/user-attachments/assets/f5891495-c290-4d6c-a98f-32ee53fe88aa" />
 
-![632c61e435c439c081529eaf7e530a7e.png](:/13c92ce7b14b4e8cbe9d1723f05f4535)
-
-![25720052f6cc820e171e08a3460da943.png](:/f29deeb7f2a4419ab25419bea7477289)
+<img width="1027" height="654" alt="image" src="https://github.com/user-attachments/assets/3fc85972-a976-446a-9942-a127fde84865" />
 
 - **Define the SearchKey:** Set the `SearchKey` to the column name that contains the IP address information (e.g., `network`). This tells Sentinel which column to use for joining with our log data.
 
@@ -215,7 +199,7 @@ Now that our logs are enriched with geolocation data, we can create a visual rep
 
 **What is a Workbook?** 📊 A **Workbook** is a customizable dashboard within Microsoft Sentinel that allows you to create rich visual reports. It's a blank canvas where you can combine text, queries, and various charts to tell a story with your data. Our goal is to use a workbook to display the number of failed login attempts on a world map, with each point corresponding to the location of an attacker.
 
-![4a66f53bab90b1579471987364b470ac.png](:/db37ba81a0f244b8a7996afe2ff6959b)
+<img width="1129" height="581" alt="image" src="https://github.com/user-attachments/assets/19720116-8649-4ebf-bff9-6121b7108edb" />
 
 **Why Create a Custom Workbook?** 🎨 While Sentinel has pre-built workbooks, creating our own allows for full control. By building a custom workbook, we can create a unique visualization for `Event ID 4625` and use our custom `geoip` watchlist to enrich the data, which demonstrates a key security analyst skill: taking raw data, adding context, and presenting it clearly.
 
@@ -223,18 +207,19 @@ Now that our logs are enriched with geolocation data, we can create a visual rep
 
 - **Create a New Workbook:** In the Microsoft Sentinel menu, navigate to **Workbooks** and click "**Add workbook**" to open a new, blank workbook.
 
-![18f49783ef01775d39d100464a30b533.png](:/4ef1fc316ea349df9945142dc47f4c5e)
+<img width="696" height="542" alt="image" src="https://github.com/user-attachments/assets/872d2181-4fa0-476f-8f98-942881af1632" />
 
 - **Add a Query:** Click "**Add**" and select "**Add query**." You'll write a KQL query that joins your `SecurityEvent` logs with your `geoip` watchlist. This query will extract the source IP address and find the corresponding latitude and longitude.
 
-![cb9e895bc4257f31a9ba1e2f4f17e07b.png](:/c1b01dfa84ce4307a823b0ac918290ae)
+<img width="884" height="705" alt="image" src="https://github.com/user-attachments/assets/3edc7edc-1f0d-4b4e-a88d-3b68d969512e" />
+
 
 - **Create the Map Visualization:** Once the query runs, change the visualization type to "**Map**." Configure the map to use the latitude and longitude columns and display the count of failed attempts for each location. You can customize the colors and sizing of the points to make the map more impactful.
     
 - **Save the Workbook:** When you're happy with your attack map, click "**Done Editing**" and save your new workbook.
     
+<img width="795" height="640" alt="image" src="https://github.com/user-attachments/assets/9300f2c4-1a2c-419c-9a28-22c3f01f1803" />
 
-![8c12138663565fa7dbfdba244e10910e.png](:/d14e835720434179b3242198de4ae9b7)
 
 > ⚠️ **Important Note on the Query:** The KQL query is crucial for this step. It must correctly join the `SecurityEvent` table with the `geoip` watchlist using the IP address as the common key. A sample query would be: `SecurityEvent | where EventID == 4625 | extend IpAddress = tostring(SourceIP) | join kind=leftouter (geoip) on $left.IpAddress == $right.network | summarize FailureCount = count() by cityname, countryname, latitude, longitude`. This query counts the failures by location, preparing the data for the map.
 
