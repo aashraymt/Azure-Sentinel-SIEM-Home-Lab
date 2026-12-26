@@ -221,7 +221,17 @@ Now that our logs are enriched with geolocation data, we can create a visual rep
 <img width="795" height="640" alt="image" src="https://github.com/user-attachments/assets/9300f2c4-1a2c-419c-9a28-22c3f01f1803" />
 
 
-> ⚠️ **Important Note on the Query:** The KQL query is crucial for this step. It must correctly join the `SecurityEvent` table with the `geoip` watchlist using the IP address as the common key. A sample query would be: `SecurityEvent | where EventID == 4625 | extend IpAddress = tostring(SourceIP) | join kind=leftouter (geoip) on $left.IpAddress == $right.network | summarize FailureCount = count() by cityname, countryname, latitude, longitude`. This query counts the failures by location, preparing the data for the map.
+> ⚠️ **Important Note on the Query:** The KQL query is crucial for this step. The `geoip` watchlist stores network ranges (such as `203.0.113.0/24`), while `SecurityEvent` stores a single address in `IpAddress`. A plain `join` on equality never matches the two, so the query uses `ipv4_lookup` to find the range that contains each address:
+
+```kusto
+let geoip = _GetWatchlist("geoip");
+SecurityEvent
+| where EventID == 4625
+| evaluate ipv4_lookup(geoip, IpAddress, network)
+| summarize FailureCount = count() by cityname, countryname, latitude, longitude
+```
+
+This query counts the failures by location, preparing the data for the map. Addresses with no matching range in the GeoIP file are left out.
 
 * * *
 
